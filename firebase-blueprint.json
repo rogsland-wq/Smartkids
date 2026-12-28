@@ -1,0 +1,1252 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user profile and RBAC metadata linked 1-to-1 with Firebase Auth UID. Passwords are NEVER stored here.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID matching document ID"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["student", "parent", "teacher", "admin"],
+          "description": "User RBAC role"
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Full display name"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160,
+          "description": "User email address (PII, owner or admin read only)"
+        },
+        "schoolName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "School name"
+        },
+        "motto": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 160,
+          "description": "Short personal learning motto"
+        },
+        "avatarId": {
+          "type": "string",
+          "enum": ["explorer", "scholar", "robot"],
+          "description": "3D character avatar identifier (customizable only by students)"
+        },
+        "username": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_]+$",
+          "description": "Optional student username"
+        },
+        "birthDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Optional student birth date YYYY-MM-DD"
+        },
+        "grade": {
+          "type": "number",
+          "description": "Optional SD grade level 1-6"
+        },
+        "classCode": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 12,
+          "pattern": "^[A-Z0-9\\-]+$",
+          "description": "Optional student class code e.g. 4A"
+        },
+        "linkCode": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 24,
+          "pattern": "^SKA-[A-Z0-9\\-]+$",
+          "description": "Optional student parent-linking code"
+        },
+        "schoolCode": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9\\-]+$",
+          "description": "Optional verified school/admin invite code used at registration"
+        },
+        "linkedStudentIds": {
+          "type": "array",
+          "description": "Bounded list (max 10) of linked student UIDs for parent accounts"
+        },
+        "assignedClasses": {
+          "type": "array",
+          "description": "Bounded list (max 12) of class codes assigned to teacher/admin"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when account profile was created"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when account profile was last updated"
+        }
+      },
+      "required": ["uid", "role", "fullName", "email", "schoolName", "motto", "avatarId", "createdAt", "updatedAt"]
+    },
+    "UserPreferences": {
+      "title": "UserPreferences",
+      "description": "Per-user app comfort and accessibility preferences synchronized across all devices.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "soundEnabled": {
+          "type": "boolean"
+        },
+        "reducedMotion": {
+          "type": "boolean"
+        },
+        "largeText": {
+          "type": "boolean"
+        },
+        "dailyReminder": {
+          "type": "boolean"
+        },
+        "parentWeeklyDigest": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "soundEnabled", "reducedMotion", "largeText", "dailyReminder", "parentWeeklyDigest", "updatedAt"]
+    },
+    "StudentLinkCode": {
+      "title": "StudentLinkCode",
+      "description": "Non-PII exact-match lookup index allowing parents to link a student by linkCode without exposing student lists.",
+      "type": "object",
+      "properties": {
+        "linkCode": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 24,
+          "pattern": "^SKA-[A-Z0-9\\-]+$"
+        },
+        "studentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "grade": {
+          "type": "number"
+        },
+        "classCode": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 12,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "avatarId": {
+          "type": "string",
+          "enum": ["explorer", "scholar", "robot"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["linkCode", "studentId", "studentName", "grade", "classCode", "avatarId", "createdAt"]
+    },
+    "StudentProgress": {
+      "title": "StudentProgress",
+      "description": "Full permanent academic progress, per-subject mastery, mission states, weekly study, and summary for a student (non-PII, scoped by role).",
+      "type": "object",
+      "properties": {
+        "studentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "linkCode": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 24,
+          "pattern": "^SKA-[A-Z0-9\\-]+$"
+        },
+        "grade": {
+          "type": "number"
+        },
+        "classCode": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 12,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "avatarId": {
+          "type": "string",
+          "enum": ["explorer", "scholar", "robot"]
+        },
+        "totalXp": {
+          "type": "number"
+        },
+        "totalStars": {
+          "type": "number"
+        },
+        "academicAverage": {
+          "type": "number"
+        },
+        "masteryPercent": {
+          "type": "number"
+        },
+        "completedMissions": {
+          "type": "number"
+        },
+        "dailyLimitMinutes": {
+          "type": "number"
+        },
+        "streakDays": {
+          "type": "number"
+        },
+        "subjectStates": {
+          "type": "object",
+          "description": "Bounded native map (max 10 subject keys) persisting per-subject level, xp, score, mastery, stars, and chapter progress."
+        },
+        "missionStates": {
+          "type": "object",
+          "description": "Bounded native map (max 12 mission keys) persisting per-mission progress and claimed state."
+        },
+        "weeklyStudy": {
+          "type": "array",
+          "description": "Bounded 7-day study minutes and XP list."
+        },
+        "lastActivitySummary": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 160,
+          "description": "Short summary of the student's most recent completed learning milestone."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "studentId",
+        "studentName",
+        "linkCode",
+        "grade",
+        "classCode",
+        "avatarId",
+        "totalXp",
+        "totalStars",
+        "academicAverage",
+        "masteryPercent",
+        "completedMissions",
+        "dailyLimitMinutes",
+        "streakDays",
+        "updatedAt"
+      ]
+    },
+    "StudentActivity": {
+      "title": "StudentActivity",
+      "description": "Individual student quiz, learning material, or mission activity log stored in subcollection for scalable cross-device history.",
+      "type": "object",
+      "properties": {
+        "studentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "subjectId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "subjectName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "activityType": {
+          "type": "string",
+          "enum": ["Kuis", "Materi", "Misi", "Game"]
+        },
+        "scoreLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "starsEarned": {
+          "type": "number"
+        },
+        "chapterId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["studentId", "title", "subjectId", "subjectName", "activityType", "scoreLabel", "starsEarned", "createdAt"]
+    },
+    "ParentLink": {
+      "title": "ParentLink",
+      "description": "Explicit parent-to-student relationship record created using a valid StudentLinkCode.",
+      "type": "object",
+      "properties": {
+        "parentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "linkCode": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 24,
+          "pattern": "^SKA-[A-Z0-9\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["parentId", "studentId", "linkCode", "createdAt"]
+    },
+    "ClassMission": {
+      "title": "ClassMission",
+      "description": "Class learning mission or assignment scoped to a specific classCode and teacher.",
+      "type": "object",
+      "properties": {
+        "teacherId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "classCode": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 12,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "subjectName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "dueLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "completedCount": {
+          "type": "number"
+        },
+        "totalStudents": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "teacherId",
+        "classCode",
+        "title",
+        "subjectName",
+        "dueLabel",
+        "completedCount",
+        "totalStudents",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "InvitationCode": {
+      "title": "InvitationCode",
+      "description": "School or administrator invitation code used to authorize TEACHER or ADMIN registration.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "targetRole": {
+          "type": "string",
+          "enum": ["teacher", "admin"]
+        },
+        "assignedClasses": {
+          "type": "array"
+        },
+        "schoolName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "label": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["code", "targetRole", "assignedClasses", "schoolName", "label", "isActive", "createdAt"]
+    },
+    "CurriculumGrade": {
+      "title": "CurriculumGrade",
+      "description": "Published status and summary metrics for SD grades 1 through 6 managed by Admin.",
+      "type": "object",
+      "properties": {
+        "grade": {
+          "type": "number"
+        },
+        "activeStudents": {
+          "type": "number"
+        },
+        "subjectsCount": {
+          "type": "number"
+        },
+        "modulesCount": {
+          "type": "number"
+        },
+        "avgMastery": {
+          "type": "number"
+        },
+        "published": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["grade", "activeStudents", "subjectsCount", "modulesCount", "avgMastery", "published", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator membership document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "SubjectCatalogItem": {
+      "title": "SubjectCatalogItem",
+      "description": "Master catalog entry for one of the 8 SD subjects with icon, 3D island illustration, and description.",
+      "type": "object",
+      "properties": {
+        "subjectId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "shortName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "description": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 280
+        },
+        "icon": {
+          "type": "string",
+          "enum": ["calculator", "book-open", "globe", "flask", "shield", "heart-handshake", "palette", "sparkles"]
+        },
+        "illustrationKey": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "worldName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "displayOrder": {
+          "type": "number"
+        },
+        "published": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "subjectId",
+        "name",
+        "shortName",
+        "description",
+        "icon",
+        "illustrationKey",
+        "worldName",
+        "displayOrder",
+        "published",
+        "updatedAt"
+      ]
+    },
+    "LearningMaterial": {
+      "title": "LearningMaterial",
+      "description": "Grade-scoped (Kelas 1-6) subchapter learning material with explanation, illustration, worked example, optional video, summary, and interactive comprehension practice.",
+      "type": "object",
+      "properties": {
+        "materialId": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "subjectId": {
+          "type": "string",
+          "enum": [
+            "matematika",
+            "bahasa-indonesia",
+            "bahasa-inggris",
+            "ipas",
+            "ppkn",
+            "pendidikan-agama",
+            "seni-budaya",
+            "tambahan"
+          ]
+        },
+        "grade": {
+          "type": "number",
+          "description": "SD grade level 1 to 6"
+        },
+        "chapterNumber": {
+          "type": "number",
+          "description": "Chapter ordering number 1 to 20"
+        },
+        "chapterTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "subchapterOrder": {
+          "type": "number",
+          "description": "Subchapter ordering number 1 to 30"
+        },
+        "subchapterTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 140
+        },
+        "explanation": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 2000
+        },
+        "illustrationKey": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "exampleQuestion": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 400
+        },
+        "exampleSteps": {
+          "type": "array",
+          "description": "Bounded list (1 to 8) of step-by-step worked example explanations"
+        },
+        "exampleAnswer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "videoUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300,
+          "description": "Optional HTTPS learning video URL (empty string when unavailable)"
+        },
+        "summaryPoints": {
+          "type": "array",
+          "description": "Bounded list (1 to 8) of concise lesson summary points"
+        },
+        "practicePrompt": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 400
+        },
+        "practiceOptions": {
+          "type": "array",
+          "description": "Bounded list (2 to 6) of comprehension practice answer choices"
+        },
+        "practiceCorrectIndex": {
+          "type": "number",
+          "description": "Zero-based index of the correct practice option (0 to 5)"
+        },
+        "practiceFeedbackCorrect": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 280
+        },
+        "practiceFeedbackRetry": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 280
+        },
+        "published": {
+          "type": "boolean"
+        },
+        "allowedClassCodes": {
+          "type": "array",
+          "description": "Bounded list (0 to 12) of class codes allowed to see this material; empty means all classes in that grade"
+        },
+        "accessKeys": {
+          "type": "array",
+          "description": "Deterministic server-validated access scope keys (e.g. PUB_G3_ALL, PUB_G3_3A, DRAFT_G3) enabling zero-composite-index grade & class isolated queries"
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "materialId",
+        "subjectId",
+        "grade",
+        "chapterNumber",
+        "chapterTitle",
+        "subchapterOrder",
+        "subchapterTitle",
+        "title",
+        "explanation",
+        "illustrationKey",
+        "exampleQuestion",
+        "exampleSteps",
+        "exampleAnswer",
+        "videoUrl",
+        "summaryPoints",
+        "practicePrompt",
+        "practiceOptions",
+        "practiceCorrectIndex",
+        "practiceFeedbackCorrect",
+        "practiceFeedbackRetry",
+        "published",
+        "allowedClassCodes",
+        "accessKeys",
+        "authorId",
+        "authorName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AssessmentQuestion": {
+      "title": "AssessmentQuestion",
+      "description": "Grade-scoped interactive question bank supporting all 8 SD question types with answer key, explanation, weight, difficulty, chapter, and subchapter.",
+      "type": "object",
+      "properties": {
+        "questionId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectId": {
+          "type": "string",
+          "enum": ["matematika", "bahasa-indonesia", "bahasa-inggris", "ipas", "ppkn", "pendidikan-agama", "seni-budaya", "tambahan"]
+        },
+        "grade": { "type": "number", "description": "SD grade 1 to 6" },
+        "chapterTitle": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "subchapterTitle": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "type": {
+          "type": "string",
+          "enum": ["multiple-choice", "complex-multiple-choice", "true-false", "short-answer", "matching", "essay", "image-based", "story-problem"]
+        },
+        "difficulty": { "type": "string", "enum": ["mudah", "sedang", "sulit"] },
+        "weight": { "type": "number", "description": "Score weight from 1 to 100" },
+        "question": { "type": "string", "minLength": 5, "maxLength": 800 },
+        "storyContext": { "type": "string", "minLength": 0, "maxLength": 1200 },
+        "imageKey": { "type": "string", "minLength": 0, "maxLength": 800 },
+        "imageSource": { "type": "string", "enum": ["document_extraction", "manual_upload", "none"] },
+        "imageMatchStatus": { "type": "string", "enum": ["verified", "needs_review", "manual"] },
+        "imageConfidence": { "type": "number", "description": "Optional AI matching confidence score (0 to 1)" },
+        "imageMatchReason": { "type": "string", "minLength": 0, "maxLength": 320 },
+        "options": { "type": "array", "description": "Bounded list (0 to 6) of choices for choice-based questions" },
+        "matchingLeft": { "type": "array", "description": "Bounded list (0 to 6) of left items for matching questions" },
+        "matchingRight": { "type": "array", "description": "Bounded list (0 to 6) of right items for matching questions" },
+        "answerKey": { "type": "object", "description": "Native map holding exact answer key structure for the question type" },
+        "essayRubric": { "type": "array", "description": "Optional teacher-authored rubric criteria (up to 6 items) for grading essay questions" },
+        "explanation": { "type": "string", "minLength": 4, "maxLength": 1000 },
+        "published": { "type": "boolean" },
+        "accessKeys": { "type": "array", "description": "Deterministic server-validated access scope keys (PUB_G{grade}_ALL or DRAFT_G{grade})" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "questionId", "subjectId", "grade", "chapterTitle", "subchapterTitle",
+        "type", "difficulty", "weight", "question", "storyContext", "imageKey",
+        "options", "matchingLeft", "matchingRight", "answerKey", "explanation",
+        "published", "accessKeys", "authorId", "authorName", "createdAt", "updatedAt"
+      ]
+    },
+    "AssessmentPolicy": {
+      "title": "AssessmentPolicy",
+      "description": "Teacher/Admin exam & evaluation rules governing independent Evaluasi and Ujian timers, disconnect resume, passing score, and result visibility policy per subject & grade.",
+      "type": "object",
+      "properties": {
+        "policyId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectId": {
+          "type": "string",
+          "enum": ["matematika", "bahasa-indonesia", "bahasa-inggris", "ipas", "ppkn", "pendidikan-agama", "seni-budaya", "tambahan"]
+        },
+        "grade": { "type": "number", "description": "SD grade 1 to 6" },
+        "timerEnabled": { "type": "boolean", "description": "Whether Mode Ujian countdown timer is enabled" },
+        "timerMinutes": { "type": "number", "description": "Mode Ujian duration in minutes (1 to 120)" },
+        "evalTimerEnabled": { "type": "boolean", "description": "Whether Mode Evaluasi countdown timer is enabled" },
+        "evalTimerMinutes": { "type": "number", "description": "Mode Evaluasi duration in minutes (1 to 120)" },
+        "allowResumeOnDisconnect": { "type": "boolean" },
+        "resultPolicy": { "type": "string", "enum": ["score-and-review", "score-only", "teacher-release"] },
+        "passingScore": { "type": "number", "description": "Minimum passing score (0 to 100)" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "policyId", "subjectId", "grade", "timerEnabled", "timerMinutes",
+        "allowResumeOnDisconnect", "resultPolicy", "passingScore", "updatedBy", "updatedAt"
+      ]
+    },
+    "AssessmentSession": {
+      "title": "AssessmentSession",
+      "description": "Auto-saved in-progress student assessment session supporting resume on disconnect with terminal submitted state lock.",
+      "type": "object",
+      "properties": {
+        "sessionId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "classCode": { "type": "string", "minLength": 2, "maxLength": 12, "pattern": "^[1-6][A-Z]$" },
+        "subjectId": {
+          "type": "string",
+          "enum": ["matematika", "bahasa-indonesia", "bahasa-inggris", "ipas", "ppkn", "pendidikan-agama", "seni-budaya", "tambahan"]
+        },
+        "grade": { "type": "number", "description": "SD grade 1 to 6" },
+        "mode": { "type": "string", "enum": ["latihan", "kuis", "evaluasi", "ujian"] },
+        "currentIndex": { "type": "number", "description": "Zero-based active question index (0 to 60)" },
+        "answers": { "type": "object", "description": "Native map of questionId -> student answer payload" },
+        "remainingSeconds": { "type": "number", "description": "Remaining countdown seconds (0 to 7200)" },
+        "allowResume": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["in_progress", "submitted"] },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "sessionId", "studentId", "classCode", "subjectId", "grade", "mode",
+        "currentIndex", "answers", "remainingSeconds", "allowResume", "status",
+        "startedAt", "updatedAt"
+      ]
+    },
+    "AssessmentSubmission": {
+      "title": "AssessmentSubmission",
+      "description": "Immutable permanent student submission containing all answers, weighted score, and exam policy snapshot.",
+      "type": "object",
+      "properties": {
+        "submissionId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "classCode": { "type": "string", "minLength": 2, "maxLength": 12, "pattern": "^[1-6][A-Z]$" },
+        "subjectId": {
+          "type": "string",
+          "enum": ["matematika", "bahasa-indonesia", "bahasa-inggris", "ipas", "ppkn", "pendidikan-agama", "seni-budaya", "tambahan"]
+        },
+        "subjectName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "grade": { "type": "number", "description": "SD grade 1 to 6" },
+        "chapterTitle": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "mode": { "type": "string", "enum": ["latihan", "kuis", "evaluasi", "ujian"] },
+        "resultPolicy": { "type": "string", "enum": ["score-and-review", "score-only", "teacher-release"] },
+        "totalQuestions": { "type": "number" },
+        "answeredCount": { "type": "number" },
+        "correctCount": { "type": "number" },
+        "earnedWeight": { "type": "number" },
+        "totalWeight": { "type": "number" },
+        "score": { "type": "number" },
+        "xpEarned": { "type": "number" },
+        "starsEarned": { "type": "number" },
+        "durationSeconds": { "type": "number" },
+        "answers": { "type": "object", "description": "Native map of questionId -> student answer payload" },
+        "needsManualReview": { "type": "boolean" },
+        "submittedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "submissionId", "studentId", "studentName", "classCode", "subjectId", "subjectName",
+        "grade", "chapterTitle", "mode", "resultPolicy", "totalQuestions", "answeredCount",
+        "correctCount", "earnedWeight", "totalWeight", "score", "xpEarned", "starsEarned",
+        "durationSeconds", "answers", "needsManualReview", "submittedAt"
+      ]
+    },
+    "AssessmentResult": {
+      "title": "AssessmentResult",
+      "description": "Authoritative Tahap 7 automatic assessment result keyed deterministically by sessionId to guarantee no duplicate scores per session, separating academic grades from game levels.",
+      "type": "object",
+      "properties": {
+        "resultId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sessionId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "classCode": { "type": "string", "minLength": 2, "maxLength": 12, "pattern": "^[1-6][A-Z]$" },
+        "subjectId": {
+          "type": "string",
+          "enum": ["matematika", "bahasa-indonesia", "bahasa-inggris", "ipas", "ppkn", "pendidikan-agama", "seni-budaya", "tambahan"]
+        },
+        "subjectName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "grade": { "type": "number", "description": "SD grade 1 to 6" },
+        "chapterTitle": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "subchapterTitles": { "type": "array", "description": "Bounded list (0 to 30) of subchapter titles covered in this assessment" },
+        "mode": { "type": "string", "enum": ["latihan", "kuis", "evaluasi", "ujian"] },
+        "resultPolicy": { "type": "string", "enum": ["score-and-review", "score-only", "teacher-release"] },
+        "totalQuestions": { "type": "number" },
+        "answeredCount": { "type": "number" },
+        "correctCount": { "type": "number" },
+        "incorrectCount": { "type": "number" },
+        "unansweredCount": { "type": "number" },
+        "pendingEssayCount": { "type": "number" },
+        "earnedWeight": { "type": "number" },
+        "totalWeight": { "type": "number" },
+        "objectiveEarnedWeight": { "type": "number" },
+        "objectiveTotalWeight": { "type": "number" },
+        "objectiveScore": { "type": "number" },
+        "finalScore": { "type": "number" },
+        "accuracyPercent": { "type": "number" },
+        "predicate": { "type": "string", "enum": ["Sangat Baik", "Baik", "Cukup", "Perlu Latihan"] },
+        "durationSeconds": { "type": "number" },
+        "subchapterScores": { "type": "array", "description": "Per-subchapter score breakdowns (up to 30 items)" },
+        "answers": { "type": "object", "description": "Immutable student answer map" },
+        "essayGrades": { "type": "object", "description": "Optional teacher rubric grading scores per essay question" },
+        "reviewStatus": { "type": "string", "enum": ["auto_graded", "pending_review", "graded"] },
+        "reviewedBy": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "reviewedAt": { "type": "string", "format": "date-time" },
+        "teacherFeedback": { "type": "string", "minLength": 0, "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "resultId", "sessionId", "studentId", "studentName", "classCode", "subjectId", "subjectName",
+        "grade", "chapterTitle", "subchapterTitles", "mode", "resultPolicy",
+        "totalQuestions", "answeredCount", "correctCount", "incorrectCount", "unansweredCount", "pendingEssayCount",
+        "earnedWeight", "totalWeight", "objectiveEarnedWeight", "objectiveTotalWeight", "objectiveScore",
+        "finalScore", "accuracyPercent", "predicate", "durationSeconds", "subchapterScores", "answers",
+        "reviewStatus", "createdAt", "updatedAt"
+      ]
+    },
+    "DiagnosisThreshold": {
+      "title": "DiagnosisThreshold",
+      "description": "Teacher/Admin configurable mastery thresholds for AI Learning Diagnosis (default 85 mastered, 60 needs improvement, min 3 questions).",
+      "type": "object",
+      "properties": {
+        "configId": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectId": {
+          "type": "string",
+          "enum": ["default", "matematika", "bahasa-indonesia", "bahasa-inggris", "ipas", "ppkn", "pendidikan-agama", "seni-budaya", "tambahan"]
+        },
+        "grade": { "type": "number", "description": "0 for all grades or 1-6 for specific SD grade" },
+        "masteredMin": { "type": "number", "description": "Minimum score for Sudah Dikuasai (50-100)" },
+        "developingMin": { "type": "number", "description": "Minimum score for Perlu Ditingkatkan (10-95)" },
+        "minQuestionsRequired": { "type": "number", "description": "Minimum questions before classifying mastery (2-20)" },
+        "minAttemptsRequired": { "type": "number", "description": "Minimum attempts before classifying mastery (1-10)" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "configId", "subjectId", "grade", "masteredMin", "developingMin",
+        "minQuestionsRequired", "minAttemptsRequired", "updatedBy", "updatedAt"
+      ]
+    },
+    "LearningDiagnosis": {
+      "title": "LearningDiagnosis",
+      "description": "Persisted Tahap 9 AI Learning Diagnosis summary per student with bounded arrays, error patterns, data-backed vs suspected findings, trend points, and recommendations.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "classCode": { "type": "string", "minLength": 2, "maxLength": 12, "pattern": "^[1-6][A-Z]$" },
+        "grade": { "type": "number", "description": "SD grade 1 to 6" },
+        "overallScore": { "type": "number", "description": "Weighted mastery score 0-100" },
+        "overallCategory": { "type": "string", "enum": ["mastered", "needs_improvement", "not_mastered", "insufficient_data"] },
+        "thresholds": { "type": "object", "description": "Threshold snapshot used for this diagnosis" },
+        "totalAssessmentsAnalyzed": { "type": "number" },
+        "totalQuestionsAnalyzed": { "type": "number" },
+        "sufficientData": { "type": "boolean" },
+        "narrativeSummary": { "type": "string", "minLength": 4, "maxLength": 500 },
+        "subjectSummaries": { "type": "array", "description": "Up to 10 subject diagnosis summaries" },
+        "submaterialDiagnoses": { "type": "array", "description": "Up to 30 submaterial diagnosis items" },
+        "errorPatterns": { "type": "array", "description": "Up to 5 detected error pattern insights" },
+        "recommendations": { "type": "array", "description": "Up to 8 actionable learning recommendations" },
+        "trendPoints": { "type": "array", "description": "Up to 20 chronological ability trend points" },
+        "dataBackedFindings": { "type": "array", "description": "Up to 8 data-backed conclusions" },
+        "suspectedHypotheses": { "type": "array", "description": "Up to 8 hypotheses needing teacher/parent verification" },
+        "lastAssessmentId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "studentId", "studentName", "classCode", "grade", "overallScore", "overallCategory",
+        "thresholds", "totalAssessmentsAnalyzed", "totalQuestionsAnalyzed", "sufficientData",
+        "narrativeSummary", "subjectSummaries", "submaterialDiagnoses", "errorPatterns",
+        "recommendations", "trendPoints", "dataBackedFindings", "suspectedHypotheses",
+        "lastAssessmentId", "updatedAt"
+      ]
+    },
+    "UploadedFile": {
+      "title": "UploadedFile",
+      "description": "Metadata for original question files (PDF, DOCX, XLSX, PPTX, JPG, PNG) uploaded by Teachers or Admins to Firebase Storage and synced across devices.",
+      "type": "object",
+      "properties": {
+        "fileId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "originalName": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "extension": { "type": "string", "enum": ["pdf", "docx", "doc", "xlsx", "pptx", "jpg", "png", "webp"] },
+        "mimeType": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "sizeBytes": { "type": "number" },
+        "storagePath": { "type": "string", "minLength": 3, "maxLength": 320 },
+        "downloadUrl": { "type": "string", "minLength": 12, "maxLength": 800, "pattern": "^(https://[^\\s]+|cloud-file://[a-zA-Z0-9_\\-]{3,128})$" },
+        "subjectId": { "type": "string", "enum": ["matematika", "bahasa-indonesia", "bahasa-inggris", "ipas", "ppkn", "pendidikan-agama", "seni-budaya", "tambahan"] },
+        "grade": { "type": "number" },
+        "chapterTitle": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "extractedCount": { "type": "number" },
+        "publishedCount": { "type": "number" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "fileId", "originalName", "extension", "mimeType", "sizeBytes", "storagePath",
+        "downloadUrl", "subjectId", "grade", "chapterTitle", "extractedCount",
+        "publishedCount", "ownerUid", "ownerName", "createdAt"
+      ]
+    },
+    "UploadedFileChunk": {
+      "title": "UploadedFileChunk",
+      "description": "Immutable bounded base64 binary chunk stored under /uploaded_files/{fileId}/chunks when Firebase Storage bucket is unavailable.",
+      "type": "object",
+      "properties": {
+        "fileId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "chunkIndex": { "type": "number" },
+        "totalChunks": { "type": "number" },
+        "dataBase64": { "type": "string", "minLength": 1, "maxLength": 550000, "pattern": "^[A-Za-z0-9+/=]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fileId", "chunkIndex", "totalChunks", "dataBase64", "ownerUid", "createdAt"]
+    },
+    "QuestionMedia": {
+      "title": "QuestionMedia",
+      "description": "Immutable compressed supporting question image (JPG/PNG/WebP) referenced via cloud-media://{mediaId} when Firebase Storage bucket is unavailable.",
+      "type": "object",
+      "properties": {
+        "mediaId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "mimeType": { "type": "string", "enum": ["image/jpeg", "image/png", "image/webp"] },
+        "sizeBytes": { "type": "number" },
+        "dataUrl": { "type": "string", "minLength": 30, "maxLength": 500000, "pattern": "^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["mediaId", "fileName", "mimeType", "sizeBytes", "dataUrl", "ownerUid", "createdAt"]
+    },
+    "PendingRegistration": {
+      "title": "PendingRegistration",
+      "description": "Owner-only temporary non-sensitive registration intent preserved across devices/tabs while an email/password account awaits email verification. Passwords and emails are never stored here.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["student", "parent", "teacher", "admin"] },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "schoolName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "motto": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "avatarId": { "type": "string", "enum": ["explorer", "scholar", "robot"] },
+        "username": { "type": "string", "minLength": 3, "maxLength": 32, "pattern": "^[a-zA-Z0-9_]+$" },
+        "birthDate": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "grade": { "type": "number" },
+        "classCode": { "type": "string", "minLength": 2, "maxLength": 12, "pattern": "^[A-Z0-9\\-]+$" },
+        "linkCode": { "type": "string", "minLength": 6, "maxLength": 24, "pattern": "^SKA-[A-Z0-9\\-]+$" },
+        "schoolCode": { "type": "string", "minLength": 4, "maxLength": 32, "pattern": "^[A-Z0-9\\-]+$" },
+        "childLinkCode": { "type": "string", "minLength": 6, "maxLength": 24, "pattern": "^SKA-[A-Z0-9\\-]+$" },
+        "childStudentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "assignedClasses": { "type": "array", "description": "Bounded list (max 12) of requested class codes for pending teacher/admin registration" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role", "fullName", "schoolName", "motto", "avatarId", "createdAt"]
+    },
+    "ExamSchedule": {
+      "title": "ExamSchedule",
+      "description": "Teacher- or Admin-scheduled quizzes, chapter evaluations, and exams scoped to assigned SD classes.",
+      "type": "object",
+      "properties": {
+        "scheduleId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "teacherId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "teacherName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "classCode": { "type": "string", "minLength": 2, "maxLength": 12, "pattern": "^[1-6][A-Z]$" },
+        "grade": { "type": "number", "description": "SD grade 1 to 6" },
+        "subjectId": {
+          "type": "string",
+          "enum": [
+            "matematika", "bahasa-indonesia", "bahasa-inggris", "ipas",
+            "ppkn", "pendidikan-agama", "seni-budaya", "tambahan"
+          ]
+        },
+        "subjectName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "chapterTitle": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "title": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "mode": { "type": "string", "enum": ["kuis", "evaluasi", "ujian"] },
+        "examDate": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "startTime": { "type": "string", "minLength": 5, "maxLength": 5, "pattern": "^\\d{2}:\\d{2}$" },
+        "durationMinutes": { "type": "number", "description": "Exam duration in minutes (5-180)" },
+        "status": { "type": "string", "enum": ["terjadwal", "berlangsung", "selesai"] },
+        "notes": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "scheduleId", "teacherId", "teacherName", "classCode", "grade",
+        "subjectId", "subjectName", "chapterTitle", "title", "mode",
+        "examDate", "startTime", "durationMinutes", "status", "notes",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "StudySchedule": {
+      "title": "StudySchedule",
+      "description": "Structured daily/weekly study schedule managed by Parents and Students for Materi Belajar, Game Edukasi, and Latihan & Evaluasi.",
+      "type": "object",
+      "properties": {
+        "scheduleId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "parentId": { "type": "string", "minLength": 0, "maxLength": 128, "pattern": "^(|[a-zA-Z0-9_\\-]+)$" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "subjectId": {
+          "type": "string",
+          "enum": [
+            "matematika", "bahasa-indonesia", "bahasa-inggris", "ipas",
+            "ppkn", "pendidikan-agama", "seni-budaya", "tambahan"
+          ]
+        },
+        "subjectName": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "activityType": { "type": "string", "enum": ["materi", "game", "latihan", "evaluasi"] },
+        "dayOfWeek": { "type": "string", "enum": ["senin", "selasa", "rabu", "kamis", "jumat", "sabtu", "minggu"] },
+        "startTime": { "type": "string", "minLength": 5, "maxLength": 5, "pattern": "^\\d{2}:\\d{2}$" },
+        "durationMinutes": { "type": "number", "description": "Study session duration in minutes (10 to 180)" },
+        "notes": { "type": "string", "minLength": 0, "maxLength": 240 },
+        "completedDates": { "type": "array", "description": "Bounded list (max 60) of YYYY-MM-DD local date keys marking completion" },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdByName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "scheduleId", "studentId", "studentName", "parentId", "title", "subjectId",
+        "subjectName", "activityType", "dayOfWeek", "startTime", "durationMinutes",
+        "notes", "completedDates", "createdByUid", "createdByName", "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account profiles and role metadata (strictly owner or admin read)."
+    },
+    "/userPreferences/{userId}": {
+      "schema": { "$ref": "#/entities/UserPreferences" },
+      "description": "Per-user accessibility & app settings persisted across all devices (owner-only read/write)."
+    },
+    "/studentLinkCodes/{linkCode}": {
+      "schema": { "$ref": "#/entities/StudentLinkCode" },
+      "description": "Exact-match non-PII lookup index for student parent-linking codes."
+    },
+    "/studentProgress/{studentId}": {
+      "schema": { "$ref": "#/entities/StudentProgress" },
+      "description": "Full permanent student academic progress, per-subject mastery, mission states, and weekly study scoped by role."
+    },
+    "/studentProgress/{studentId}/activities/{activityId}": {
+      "schema": { "$ref": "#/entities/StudentActivity" },
+      "description": "Scalable subcollection of individual student quiz, material, and mission activities governed by parent studentProgress Master Gate."
+    },
+    "/parentLinks/{linkId}": {
+      "schema": { "$ref": "#/entities/ParentLink" },
+      "description": "Verified parent-student link documents keyed by {parentId}_{studentId}."
+    },
+    "/classMissions/{missionId}": {
+      "schema": { "$ref": "#/entities/ClassMission" },
+      "description": "Teacher-created class missions scoped to assigned classCode."
+    },
+    "/invitationCodes/{code}": {
+      "schema": { "$ref": "#/entities/InvitationCode" },
+      "description": "School and administrator invitation codes managed by Admin."
+    },
+    "/curriculumGrades/{gradeId}": {
+      "schema": { "$ref": "#/entities/CurriculumGrade" },
+      "description": "SD grade 1-6 curriculum publishing state managed by Admin."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted administrator registry collection."
+    },
+    "/subjects/{subjectId}": {
+      "schema": { "$ref": "#/entities/SubjectCatalogItem" },
+      "description": "Master catalog of the 8 SD subjects with icon, description, and 3D island illustration."
+    },
+    "/learningMaterials/{materialId}": {
+      "schema": { "$ref": "#/entities/LearningMaterial" },
+      "description": "Grade-scoped (Kelas 1-6) learning materials with strict role/grade/published isolation."
+    },
+    "/assessmentQuestions/{questionId}": {
+      "schema": { "$ref": "#/entities/AssessmentQuestion" },
+      "description": "Grade-scoped interactive question bank across all 8 SD question types with strict role/grade/published isolation."
+    },
+    "/assessmentPolicies/{policyId}": {
+      "schema": { "$ref": "#/entities/AssessmentPolicy" },
+      "description": "Teacher/Admin exam timer, disconnect resume, and result visibility policies per subject and grade."
+    },
+    "/assessmentSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/AssessmentSession" },
+      "description": "Auto-saved in-progress student assessment sessions with owner-only access and terminal submitted state lock."
+    },
+    "/assessmentSubmissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/AssessmentSubmission" },
+      "description": "Immutable permanent student assessment submissions readable by student owner, linked parent, assigned teacher, or admin."
+    },
+    "/assessment_results/{resultId}": {
+      "schema": { "$ref": "#/entities/AssessmentResult" },
+      "description": "Authoritative automatic assessment results keyed by sessionId with duplicate prevention, tamper-proof student lock, and teacher rubric grading."
+    },
+    "/diagnosis_thresholds/{configId}": {
+      "schema": { "$ref": "#/entities/DiagnosisThreshold" },
+      "description": "Teacher/Admin configurable mastery threshold rules for AI Learning Diagnosis."
+    },
+    "/learning_diagnoses/{studentId}": {
+      "schema": { "$ref": "#/entities/LearningDiagnosis" },
+      "description": "Compact per-student AI Learning Diagnosis results scoped to owner, linked parent, assigned teacher, or admin."
+    },
+    "/uploaded_files/{fileId}": {
+      "schema": { "$ref": "#/entities/UploadedFile" },
+      "description": "Cloud metadata archive of original question source files stored in Firebase Storage or chunked Cloud Firestore (strictly Teacher owner or Admin)."
+    },
+    "/uploaded_files/{fileId}/chunks/{chunkId}": {
+      "schema": { "$ref": "#/entities/UploadedFileChunk" },
+      "description": "Master-gated immutable binary chunks for original question source files synced across devices (strictly Teacher owner or Admin)."
+    },
+    "/question_media/{mediaId}": {
+      "schema": { "$ref": "#/entities/QuestionMedia" },
+      "description": "Immutable compressed supporting question images writable only by verified Teachers/Admins and readable by exact ID for signed-in users."
+    },
+    "/pendingRegistrations/{userId}": {
+      "schema": { "$ref": "#/entities/PendingRegistration" },
+      "description": "Owner-only temporary registration role intent preserved across tabs/devices until email verification completes."
+    },
+    "/examSchedules/{scheduleId}": {
+      "schema": { "$ref": "#/entities/ExamSchedule" },
+      "description": "Legacy class-scoped exam schedules retained for backward compatibility."
+    },
+    "/studySchedules/{scheduleId}": {
+      "schema": { "$ref": "#/entities/StudySchedule" },
+      "description": "Daily and weekly study schedules created by Parents and Students for structured learning sessions."
+    }
+  }
+}
